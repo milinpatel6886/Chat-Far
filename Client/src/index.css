@@ -1,0 +1,386 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+/* ═══════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ═══════════════════════════════════════════
+   CSS VARIABLES
+═══════════════════════════════════════════ */
+:root {
+  --bg:      #0a0f14;
+  --bg2:     #111720;
+  --bg3:     #181f2a;
+  --bg4:     #1e2736;
+  --bg5:     #242e3f;
+  --accent:  #00c89a;
+  --accent2: #00a37e;
+  --text:    #e8edf3;
+  --text2:   #8b96a7;
+  --text3:   #5a6475;
+  --border:  rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.10);
+  --blue:    #4a9eff;
+  --red:     #ff5c5c;
+  --amber:   #f5a623;
+  --font:    'DM Sans', sans-serif;
+   height: 100%;
+  display: block; /* instead of flex for auth pages */
+
+  /* Layout dimensions */
+  --navrail-w: 64px;
+  --sidebar-w: 300px;
+  --tabbar-h:  52px;
+}
+
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+html { height: 100%; }
+body {
+  height: 100%;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+        /* no body scroll — app handles its own scroll */
+}
+#root {
+  height: 100%;
+  display: flex;
+}
+
+/* ═══════════════════════════════════════════
+   SCROLLBARS
+═══════════════════════════════════════════ */
+::-webkit-scrollbar            { width: 4px; height: 4px; }
+::-webkit-scrollbar-track      { background: transparent; }
+::-webkit-scrollbar-thumb      { background: var(--border2); border-radius: 4px; }
+*                              { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+/* ═══════════════════════════════════════════
+   ★  APP SHELL  — the master layout grid
+═══════════════════════════════════════════ */
+.app-shell {
+  display: flex;
+  flex-direction: row;
+  width:  100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Nav Rail (leftmost strip, desktop only) ── */
+.navrail-wrap {
+  flex: 0 0 var(--navrail-w);
+  width: var(--navrail-w);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Sidebar (fixed 300 px column) ── */
+.sidebar-wrap {
+  flex: 0 0 var(--sidebar-w);
+  width: var(--sidebar-w);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Inner sidebar div fills wrapper */
+.sidebar-wrap > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Chat window (fills all remaining width) ── */
+.chatwindow-wrap {
+  flex: 1 1 0;           /* grow to fill remainder */
+  min-width: 0;          /* don't push siblings out */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg3);
+}
+
+/* ── Back button (mobile only, hidden on desktop) ── */
+.back-btn {
+  display: none;
+  position: absolute;
+  top: 10px;
+  left: 8px;
+  z-index: 20;
+}
+
+/* ── Mobile bottom tab bar (hidden on desktop) ── */
+.mobile-tabar { display: none; }
+.mobile-tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: capitalize;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ═══════════════════════════════════════════
+   ★  CHAT WINDOW INTERNAL LAYOUT
+      Header (fixed) │ Messages (scroll) │ Input (fixed)
+═══════════════════════════════════════════ */
+
+/* Root div returned by <ChatWindow> */
+.chat-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;          /* children handle their own scroll */
+  background: var(--bg3);
+}
+
+/* Chat header — never shrinks */
+.chat-header {
+  flex: 0 0 auto;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* ★ Message list — THE key scroll container */
+.messages-list {
+  flex: 1 1 0;             /* grow to fill space between header and input */
+  min-height: 0;           /* CRITICAL: without this flex won't shrink & scroll won't work */
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;  /* oldest msg at top, newest at bottom */
+  gap: 2px;
+  padding: 12px 16px 8px;
+  background: var(--bg3);
+}
+
+/* Chat input bar — never shrinks, always at bottom */
+.chat-input-bar {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════
+   ★  MOBILE  (≤ 639px)
+═══════════════════════════════════════════ */
+@media (max-width: 639px) {
+  /* Hide desktop nav rail */
+  .navrail-wrap { display: none !important; }
+
+  /* Sidebar: fixed full-screen overlay */
+  .sidebar-wrap {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    flex: none;
+    z-index: 40;
+  }
+  /* Hide sidebar when chat is open */
+  .sidebar-mobile-closed { display: none !important; }
+
+  /* Chat window: fixed full-screen, leave room for tab bar at bottom */
+  .chatwindow-wrap {
+    position: fixed;
+    inset: 0;
+    bottom: var(--tabbar-h);
+    width: 100vw;
+    height: calc(100vh - var(--tabbar-h));
+  }
+  /* Hide chat window when sidebar is open */
+  .chatwindow-mobile-hidden { display: none !important; }
+
+  /* Show back button on mobile */
+  .back-btn { display: flex; }
+
+  /* Show mobile tab bar */
+  .mobile-tabar {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--tabbar-h);
+    z-index: 50;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+  }
+
+  /* Thinner padding on messages */
+  .messages-list { padding: 8px 8px 4px; }
+
+  /* Bubbles max width */
+  .bubble-mine, .bubble-theirs { max-width: 78vw !important; }
+}
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════ */
+@keyframes bounceDot {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-5px); }
+}
+.dot-1 { animation: bounceDot 0.9s ease-in-out infinite; }
+.dot-2 { animation: bounceDot 0.9s ease-in-out infinite 0.15s; }
+.dot-3 { animation: bounceDot 0.9s ease-in-out infinite 0.3s; }
+
+@keyframes callPulse {
+  0%   { transform: scale(1);    opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.call-pulse   { animation: callPulse 1.4s ease-in-out infinite; }
+.call-pulse-2 { animation: callPulse 1.4s ease-in-out infinite 0.4s; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.2s ease; }
+
+@keyframes msgSlide {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+.msg-enter { animation: msgSlide 0.18s ease; }
+
+/* ═══════════════════════════════════════════
+   REUSABLE UI COMPONENTS
+═══════════════════════════════════════════ */
+
+/* Glass input */
+.glass-input {
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: border-color 0.15s, background 0.15s;
+}
+.glass-input:focus        { outline: none; border-color: var(--accent); background: var(--bg5); }
+.glass-input::placeholder { color: var(--text3); }
+
+/* Auth card */
+.auth-card {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+}
+
+/* Sidebar chat item */
+.chat-item { transition: background 0.15s; cursor: pointer; border-radius: 10px; }
+.chat-item:hover  { background: var(--bg4); }
+.chat-item.active { background: var(--bg5); }
+
+/* Icon button */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--bg4); color: var(--text); }
+
+/* Send button */
+.send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: var(--accent);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  border: none;
+}
+.send-btn:hover  { background: var(--accent2); transform: scale(1.04); }
+.send-btn:active { transform: scale(0.96); }
+
+/* Message bubbles */
+.bubble-mine {
+  background: var(--accent);
+  color: #000;
+  border-radius: 16px 16px 4px 16px;
+  max-width: min(360px, 68vw);
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.bubble-theirs {
+  background: var(--bg4);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 16px 4px;
+  max-width: min(360px, 68vw);
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Nav active */
+.nav-active { background: rgba(0,200,154,0.12); color: var(--accent) !important; }
+
+/* Profile action */
+.profile-action {
+  flex: 1; background: var(--bg4);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 6px; display: flex; flex-direction: column;
+  align-items: center; gap: 5px; cursor: pointer;
+  transition: all 0.15s; font-size: 11px; color: var(--text2);
+}
+.profile-action:hover { background: var(--bg5); border-color: var(--border2); }
+
+/* ══════════════════════════════════════
+   SKELETON / SHIMMER LOADERS
+══════════════════════════════════════ */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg,
+    var(--bg4) 25%,
+    var(--bg5) 50%,
+    var(--bg4) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* Spin animation for send button loader */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Fix: ensure group-hover works on message bubbles */
+.group\/tick { position: relative; }
